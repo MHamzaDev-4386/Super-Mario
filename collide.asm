@@ -8,6 +8,7 @@ IsSolidTile:
     je .not_solid
     cmp al, TILE_COIN
     je .not_solid
+    ; flagpole touch hone par height ke points de kar WIN_SEQ state shuru karte hain
     cmp al, TILE_FLAGPOLE
     je .not_solid
     cmp al, TILE_CASTLE
@@ -42,9 +43,11 @@ MoveMarioWithCollision:
     push dx
 
     call GetMarioHeight
+    ; pichle frame ke feet Y save karte hain taake enemy stomp sahi detect ho
     add ax, [mario_y]
     mov [mario_prev_feet], ax
 
+    ; 16.8 fixed point math: pehle fraction byte add hoti hai phir CBW aur ADC se carry pure pixel mein jama hoti hai
     mov ax, [mario_vx]
     add [mario_x_frac], al
     mov al, ah
@@ -65,6 +68,7 @@ MoveMarioWithCollision:
     jmp .chk_left_wall
 .jt_2:
 
+    ; right chalte waqt hitbox ke right edge par upar, darmiyan aur neeche solid tile check karte hain
     mov bx, [mario_x]
     add bx, 13
     mov dx, [mario_y]
@@ -108,6 +112,7 @@ MoveMarioWithCollision:
 .jt_5:
 
 .hit_right_wall:
+    ; wall lagne par Mario ko tile ke bilkul bahar align kar ke horizontal speed 0 kar dete hain
     mov ax, bx
     and ax, 0xFFF0
     sub ax, 14
@@ -167,6 +172,7 @@ MoveMarioWithCollision:
     mov word [mario_vx], 0
 
 .do_vertical:
+    ; horizontal move ke baad alag se vertical move karte hain taake Mario deewar ya floor ke andar na dhansay
     mov ax, [mario_vy]
     add [mario_y_frac], al
     mov al, ah
@@ -189,6 +195,7 @@ MoveMarioWithCollision:
     mov dx, [mario_y]
     add dx, ax
 
+    ; girte waqt dono pairon ke neeche solid floor check karte hain
     mov bx, [mario_x]
     add bx, 3
     push bx
@@ -223,11 +230,13 @@ MoveMarioWithCollision:
     mov byte [mario_y_frac], 0
     mov word [mario_vy], 0
     mov byte [mario_on_ground], 1
+    ; zameen par utarne se consecutive stomp chain wapis 0 ho jati hai
     mov byte [stomp_chain], 0
     jmp .chk_specials
 
 .chk_ceiling:
     mov dx, [mario_y]
+    ; upar uchalte waqt sir ke bilkul center mein solid block check kar ke TriggerBlock chalate hain
     mov bx, [mario_x]
     add bx, 8
     push bx
@@ -319,6 +328,7 @@ MoveMarioWithCollision:
     jmp .done
 
 .chk_pit:
+    ; agar Mario pit (y >= 192) mein gir jaye to har health par foran death hoti hai
     cmp word [mario_y], PIT_Y
     jl .done
     push word 1
@@ -419,6 +429,7 @@ HurtMario:
     cmp byte [mario_hp], 2
     jb .die
 
+    ; Super/Fire Mario ko chot lagne par Small ho jata hai, pair fix rakhne ke liye y+16 aur 2s blink milta hai
     mov byte [mario_form], FORM_SMALL
     mov byte [mario_hp], 1
     add word [mario_y], 16
