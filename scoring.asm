@@ -5,9 +5,11 @@ AddScore:
     push ax
 
     mov ax, [bp+4]
+    ; score 65535 se bara ho sakta hai isliye ADD aur ADC se 32-bit jama karte hain
     add [score_lo], ax
     adc word [score_hi], 0
 
+    ; score ko 999999 (0x000F423F) par clamp karte hain
     cmp word [score_hi], 0x000F
     jb .done
     ja .clamp
@@ -26,6 +28,7 @@ AddScore:
 AddCoin:
     push ax
     inc byte [coins]
+    ; 100 coins pure hone par coins 0 ho jate hain aur 1 extra life milti hai
     cmp byte [coins], 100
     jb .done
     mov byte [coins], 0
@@ -57,6 +60,7 @@ AwardStompPoints:
     jae .one_up
 
     xor ah, ah
+    ; stomp_chain ko 2 se multiply kar ke word table se 100..8000 points nikalte hain
     mov bx, ax
     shl bx, 1
     mov ax, [stomp_chain_table + bx]
@@ -94,6 +98,7 @@ AwardFlagPoints:
     push ax
 
     mov ax, [bp+4]
+    ; Mario ke pairon ki row (feet_y / 16) se flagpole ke 100..5000 points milte hain
     shr ax, 4
     cmp ax, 3
     jbe .pts_5000
@@ -295,6 +300,7 @@ DrawHUD:
     call DrawString
 
     mov ax, COL_WHITE
+    ; jab time 100 se kam ho to hurry warning ke liye red blink dikhate hain
     cmp word [time_left], 100
     jae .draw_time_val
     test byte [frame_counter], 0x08
@@ -341,6 +347,7 @@ DrawHUD:
     call DrawHeart
 
     mov ax, COL_DGRAY
+    ; HP 1 par 1 red + 1 gray heart aur HP 2 par dono red hearts draw hote hain
     cmp byte [mario_hp], 2
     jb .draw_h2
     mov ax, COL_RED
