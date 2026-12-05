@@ -5,9 +5,11 @@ ResetLevel:
     push di
     push es
 
+    ; working_map ko original_map se restore kar ke saare enemies dobara set karte hain
     call ResetMap
     call InitEnemies
 
+    ; Mario ko level ke shuru mein Small form aur full 300 second clock ke sath rakhte hain
     mov word [mario_x], 32
     mov word [mario_y], 144
     mov byte [mario_x_frac], 0
