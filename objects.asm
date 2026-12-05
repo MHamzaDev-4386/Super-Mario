@@ -32,6 +32,7 @@ TriggerBlock:
     jmp .done
 
 .hit_brick:
+    ; brick sirf Super ya Fire Mario tod sakta hai (+50), Small sirf bump karta hai
     cmp byte [mario_form], FORM_SMALL
     jne .jt_4
     jmp .bump_only
@@ -111,6 +112,7 @@ TriggerBlock:
     mov byte [item_x_frac], 0
     mov byte [item_y_frac], 0
     mov word [item_vy], 0
+    ; asli Mario ki tarah agar Small ho to flower block se bhi mushroom nikalta hai
     cmp byte [mario_form], FORM_SMALL
     je .spawn_mush_instead
     mov byte [item_type], ITEM_FLOWER
@@ -167,6 +169,7 @@ UpdateItem:
     call IsSolidTile
     cmp al, 1
     jne .mush_grav
+    ; deewar lagne par mushroom apni direction ulta kar leta hai
     neg word [item_vx]
 
 .mush_grav:
@@ -245,6 +248,7 @@ UpdateItem:
     jne .remove_item
     mov byte [mario_form], FORM_SUPER
     mov byte [mario_hp], 2
+    ; mushroom pakarne par height 16 se 32 hoti hai isliye pair fix rakhne ke liye y_top se 16 minus karte hain
     sub word [mario_y], 16
     jmp .remove_item
 
@@ -398,6 +402,7 @@ UpdateFireballs:
     call IsSolidTile
     cmp al, 1
     jne .chk_enemies
+    ; fireball zameen se takra kar wapis upar bounce hota hai
     mov word [si+8], 0xFE00
 
 .chk_enemies:
