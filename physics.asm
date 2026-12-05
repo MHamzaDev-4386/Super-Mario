@@ -3,6 +3,7 @@ UpdateMarioPhysics:
     push ax
     push bx
 
+    ; Left Shift dabane par max speed walk se barh kar run speed ho jati hai
     mov bx, PHYS_MAX_WALK
     cmp byte [key_state + KEY_LSHIFT], 1
     jne .chk_horiz
@@ -18,6 +19,7 @@ UpdateMarioPhysics:
     jmp .move_left
 .jt_2:
 
+    ; agar left/right key nahi dabi to friction speed ko ahista ahista 0 ki taraf laati hai
     mov ax, [mario_vx]
     cmp ax, 0
     jne .jt_3
@@ -48,6 +50,7 @@ UpdateMarioPhysics:
     add ax, PHYS_ACCEL
     jmp .clamp_right
 .brake_to_right:
+    ; ulta direction dabane par normal acceleration se tez braking hoti hai
     add ax, PHYS_BRAKE
 .clamp_right:
     cmp ax, bx
@@ -77,6 +80,7 @@ UpdateMarioPhysics:
     cmp byte [key_state + KEY_SPACE], 1
     jne .space_released
 
+    ; jump sirf zameen par khare hone par shuru hota hai (double jump mana hai)
     cmp byte [mario_on_ground], 1
     je .jt_6
     jmp .apply_gravity
@@ -95,12 +99,14 @@ UpdateMarioPhysics:
 .space_released:
     mov byte [jump_locked], 0
     mov ax, [mario_vy]
+    ; agar upar jate waqt Space jaldi chhor dein to jump height kam ho jati hai
     cmp ax, PHYS_JUMP_CUT
     jge .apply_gravity
     mov word [mario_vy], PHYS_JUMP_CUT
 
 .apply_gravity:
     mov ax, [mario_vy]
+    ; har frame gravity add hoti hai aur girne ki speed max fall par limit hoti hai
     add ax, PHYS_GRAVITY
     cmp ax, PHYS_MAX_FALL
     jle .store_vy
@@ -116,6 +122,7 @@ UpdateMarioPhysics:
     mov byte [mario_anim_tick], 0
 
 .chk_fire:
+    ; Fire Mario hone par F ya Left Ctrl dabane se fireball chhorta hai
     cmp byte [mario_form], FORM_FIRE
     jne .done
     push word KEY_F
