@@ -1,3 +1,4 @@
+; state number (0..8) se seedha sahi handler par jump karne ke liye jump table
 state_jump_table:
     dw HandleStateTitle
     dw HandleStatePlaying
@@ -26,6 +27,7 @@ RenderWorld:
     call DrawFireballs
     call DrawEnemies
 
+    ; chot lagne ke 2 second baad tak Mario har doosre frame par blink karta hai
     cmp byte [invuln_timer], 0
     je .draw_mario
     test byte [frame_counter], 0x02
@@ -36,6 +38,7 @@ RenderWorld:
 .draw_mario:
     cmp byte [game_state], STATE_DYING
     je .pose_jump
+    ; hawa mein jump sprite, chalne par 2-frame walk animation aur rukne par stand sprite chunte hain
     cmp byte [mario_on_ground], 0
     je .pose_jump
     cmp word [mario_vx], 0
@@ -252,6 +255,7 @@ HandleStatePlaying:
     ret
 
 .chk_debug:
+    ; demo test ke liye debug keys: 1 se time 5s aur 2 se coins 99 ho jate hain
     push word KEY_1
     call KeyJustPressed
     cmp al, 1
@@ -288,6 +292,7 @@ HandleStatePlaying:
     dec byte [invuln_timer]
 
 .tick_clock:
+    ; 18 ticks pure hone par game clock 1 second kam hota hai aur 0 par Mario mar jata hai
     inc byte [sec_tick_accum]
     cmp byte [sec_tick_accum], TICKS_PER_SEC
     jb .step8
@@ -372,6 +377,7 @@ HandleStateDying:
     dec byte [state_timer]
     jnz .done
 
+    ; death animation khatam hone par 1 life kam hoti hai, 0 par Game Over warna Life Lost screen
     dec byte [lives]
     cmp byte [lives], 0
     je .go_gameover
@@ -458,6 +464,7 @@ HandleStateWinSeq:
     dec byte [state_timer]
     jnz .render_win
 
+    ; level complete par bache hue seconds ko 50 se multiply kar ke score mein bonus add karte hain
     mov ax, [time_left]
     mov bx, 50
     mul bx
