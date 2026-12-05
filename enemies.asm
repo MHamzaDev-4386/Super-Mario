@@ -74,6 +74,7 @@ UpdateEnemies:
 
     cmp al, ESTATE_SLEEP
     jne .chk_flat
+    ; enemy tab tak khara rehta hai jab tak screen se 1 tile (16px) ke faslay par na aa jaye
     mov ax, [camera_x]
     add ax, SCREEN_W + 16
     cmp [si+2], ax
@@ -129,6 +130,7 @@ UpdateEnemies:
     jmp .do_gravity
 
 .chk_koopa_ledge:
+    ; Koopa Troopa platform ke kinare (ledge) par pohnch kar girne ke bajaye mur jata hai
     cmp byte [si+0], ENEMY_KOOPA
     je .jt_6
     jmp .do_gravity
@@ -186,6 +188,7 @@ UpdateEnemies:
     mov word [si+10], 0
 
 .chk_shell_kills:
+    ; tezi se slide karta hua Koopa shell raste mein aane wale har enemy ko +500 points par maar deta hai
     cmp byte [si+1], ESTATE_SLIDE
     je .jt_8
     jmp .chk_despawn
@@ -294,6 +297,7 @@ ResolveEnemyCollisions:
     jmp .next
 .jt_14:
 
+    ; ruke hue shell ko touch ya stomp karne par +400 points aur 8-frame grace ke sath kick hota hai
     cmp byte [si+1], ESTATE_SHELL
     je .jt_15
     jmp .chk_stomp
@@ -330,6 +334,7 @@ ResolveEnemyCollisions:
 .jt_16:
 
 .do_stomp_test:
+    ; stomp tabhi mana jata hai jab Mario neeche gir raha ho aur pichle frame mein pair enemy ke upar hon
     cmp word [mario_vy], 0
     jg .jt_17
     jmp .side_hit
@@ -345,6 +350,7 @@ ResolveEnemyCollisions:
     push word [si+4]
     call AwardStompPoints
 
+    ; enemy stomp karne par Mario upar bounce hota hai (Space dabane par zyada uncha)
     mov word [mario_vy], PHYS_STOMP_VEL
     cmp byte [key_state + KEY_SPACE], 1
     jne .stomp_sfx
